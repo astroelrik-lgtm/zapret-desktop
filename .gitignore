@@ -1,0 +1,4 @@
+app/
+*.zip
+*.log
+.vs/

@@ -84,7 +84,7 @@ partial class Shell:Window {
   Put(brand,logo,0);var brandText=new StackPanel{VerticalAlignment=VerticalAlignment.Center};Add(brandText,T("Zapret",23,white,true));Add(brandText,T("D E S K T O P",10,gray,true));Put(brand,brandText,1);
   DockPanel.SetDock(brand,Dock.Top);side.Children.Add(brand);
   var end=new StackPanel{Margin=new Thickness(8,0,8,2)};
-  Add(end,new Border{Background=B(stroke),Height=1});versionText=T("",13,gray);Add(end,versionText,17);Add(end,T("Лаунчер  1.0.0",12,"#8296AF"),5);DockPanel.SetDock(end,Dock.Bottom);side.Children.Add(end);
+  Add(end,new Border{Background=B(stroke),Height=1});versionText=T("",13,gray);Add(end,versionText,17);Add(end,GiftFooter(root),2);DockPanel.SetDock(end,Dock.Bottom);side.Children.Add(end);
   var links=new StackPanel();
   for(int n=0;n<tabs.Length;n++){
    int i=n;var line=GridOf(33,-1);icons[i]=Glyph(glyphs[i],gray);labels[i]=T(titles[i],14,gray,true);Put(line,icons[i],0);Put(line,labels[i],1);
@@ -108,7 +108,12 @@ partial class Shell:Window {
    StateChanged+=(s,e)=>{if(WindowState==WindowState.Minimized&&Engine.Get("tray","1")=="1")Hide();};
    heartbeat.Tick+=(s,e)=>{if(!connecting&&session!=null&&!session.Running()){Disconnect();Tell("Процесс Flowseal завершился",true);}};
    heartbeat.Start();
-   Loaded+=async(s,e)=>{Engine.Log("Запуск лаунчера");await Task.Delay(750);if(closing)return;if(autoUpdate)Update(false);if(Engine.Get("connect","0")=="1"||Environment.GetCommandLineArgs().Contains("--connect"))Toggle();};
+   Loaded+=async(s,e)=>{
+    Engine.Log("Запуск лаунчера");await Task.Delay(750);if(closing)return;
+    if(autoUpdate)Update(false);
+    var args=Environment.GetCommandLineArgs();
+    if(!args.Contains("--no-connect")&&(Engine.Get("connect","0")=="1"||args.Contains("--connect")))Toggle();
+   };
    Closing+=(s,e)=>{closing=true;heartbeat.Stop();Disconnect();tray.Visible=false;tray.Dispose();};
   }
  }
